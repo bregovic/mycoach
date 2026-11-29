@@ -50,10 +50,21 @@ export function Trainer({
   userName,
   preset,
   cues,
+  onStart,
+  onComplete,
+  onBack,
+  presetIntro,
 }: {
   userName: string;
   preset?: TrainerPreset | null;
   cues?: Record<string, string[]>;
+  /** Zavolá se při spuštění (trénink z bloků se zapisuje do historie hned). */
+  onStart?: () => void;
+  /** Místo výchozího zápisu do historie po přirozeném dokončení. */
+  onComplete?: (t: { durationMin: number; rounds: number }) => void;
+  /** Zpět na plán místo odkazu na Moje tréninky. */
+  onBack?: () => void;
+  presetIntro?: ReactNode;
 }) {
   const [participants, setParticipants] = useState(1);
   const [durationMin, setDurationMin] = useState(40);
@@ -96,6 +107,10 @@ export function Trainer({
     : { title: "Hlasový trénink", sportSlug: "box" };
   const logMetaRef = useRef(logMeta);
   logMetaRef.current = logMeta;
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   const instrRef = useRef<HTMLAudioElement | null>(null);
   const cueRef = useRef<HTMLAudioElement | null>(null);
@@ -260,7 +275,9 @@ export function Trainer({
         if (!completedRef.current && idxRef.current >= 0 && segs.length > 1) {
           completedRef.current = true;
           const t = workoutTotals(segs);
-          if (t.rounds > 0) {
+          if (t.rounds > 0 && onCompleteRef.current) {
+            onCompleteRef.current({ durationMin: Math.round(t.totalSec / 60), rounds: t.rounds });
+          } else if (t.rounds > 0) {
             void logCompletedWorkout({
               title: logMetaRef.current.title,
               sportSlug: logMetaRef.current.sportSlug,
@@ -424,6 +441,7 @@ export function Trainer({
         });
     if (segs.length <= 1) return;
     completedRef.current = false;
+    onStart?.();
     audio.unlock();
     segsRef.current = segs;
     setSegments(segs);
@@ -526,9 +544,15 @@ export function Trainer({
     return (
       <Shell
         right={
-          <Link href="/treninky" className="text-sm text-zinc-500 transition hover:text-zinc-900">
-            ← Moje tréninky
-          </Link>
+          onBack ? (
+            <button onClick={onBack} className="text-sm text-zinc-500 transition hover:text-zinc-900">
+              ← Upravit plán
+            </button>
+          ) : (
+            <Link href="/treninky" className="text-sm text-zinc-500 transition hover:text-zinc-900">
+              ← Moje tréninky
+            </Link>
+          )
         }
       >
         <div className="grid gap-5 lg:grid-cols-2">
@@ -552,7 +576,7 @@ export function Trainer({
             </button>
           </section>
           {voicePanel(
-            <>
+            presetIntro ?? <>
               Ahoj <b>{userName}</b>. Tohle je tvůj vlastní trénink — systém tě hlasem (nebo tvými MP3) provede koly i
               pauzami. Po dokončení se uloží do historie.
             </>,

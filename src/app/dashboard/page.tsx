@@ -13,7 +13,7 @@ export const metadata = { title: "Přehled" };
 type Tile = { href: string; icon: string; title: string; desc: string; cta: string; accent?: boolean };
 
 const TILES: Tile[] = [
-  { href: "/trening", icon: "🥊", title: "Trénink", desc: "Hlasově řízený intervalový trénink", cta: "Spustit", accent: true },
+  { href: "/trening", icon: "🥊", title: "Trénink", desc: "Hlasový trénink z bloků podle délky, počtu lidí a vybavení", cta: "Spustit", accent: true },
   { href: "/kalendar", icon: "🗓️", title: "Kalendář", desc: "Plánuj tréninky a úkoly", cta: "Otevřít" },
   { href: "/treninky", icon: "🧱", title: "Moje tréninky", desc: "Skládej vlastní tréninky z bloků", cta: "Otevřít" },
   { href: "/balicky", icon: "📦", title: "Balíčky", desc: "Programy na míru → do kalendáře", cta: "Procházet" },

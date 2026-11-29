@@ -451,3 +451,39 @@ export async function logCompletedWorkout(input: {
   });
   revalidatePath("/profil");
 }
+
+/* ---------- trénink z bloků: historie kvůli neopakování ---------- */
+
+/** Zapíše trénink z bloků už při spuštění (i nedokončený se počítá do „nedávno dělal“). */
+export async function logBlockTrainingStart(input: {
+  title: string;
+  durationMin: number;
+  blockIds: string[];
+  params: Record<string, unknown>;
+}): Promise<string> {
+  const userId = await requireUserId();
+  const ids = (Array.isArray(input.blockIds) ? input.blockIds : []).map((x) => str(x, 12)).filter(Boolean).slice(0, 60);
+  const log = await prisma.workoutLog.create({
+    data: {
+      userId,
+      title: str(input.title, 80) || "Trénink z bloků",
+      durationMin: clampInt(input.durationMin, 0, 600, 0) || null,
+      data: { source: "bloky", sportSlug: "box", blocks: ids, params: JSON.parse(JSON.stringify(input.params ?? {})), completed: false },
+    },
+  });
+  revalidatePath("/profil");
+  return log.id;
+}
+
+/** Po dokončení jen doplní skutečnou délku a označí jako dokončený (žádný druhý záznam). */
+export async function completeBlockTraining(id: string, durationMin: number, rounds: number): Promise<void> {
+  const userId = await requireUserId();
+  const log = await prisma.workoutLog.findFirst({ where: { id: str(id, 40), userId } });
+  if (!log) return;
+  const data = (log.data && typeof log.data === "object" ? log.data : {}) as Record<string, unknown>;
+  await prisma.workoutLog.update({
+    where: { id: log.id },
+    data: { durationMin: clampInt(durationMin, 0, 600, 0) || null, data: { ...data, completed: true, rounds: clampInt(rounds, 0, 999, 0) } },
+  });
+  revalidatePath("/profil");
+}

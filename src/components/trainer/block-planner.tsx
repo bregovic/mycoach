@@ -1,0 +1,212 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Brand } from "@/components/brand";
+import { Trainer } from "./trainer";
+import {
+  BLOCK_DATA, HOME_EQUIPMENT, generatePlan, orgPauses, planToSegments, reroll,
+  type Level, type Plan, type PlanParams,
+} from "@/lib/trainer/blocks";
+import { completeBlockTraining, logBlockTrainingStart } from "@/lib/actions/trainings";
+
+const card = "rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6";
+const label = "text-xs font-medium uppercase tracking-wide text-zinc-500";
+const chip = (on: boolean) =>
+  `rounded-lg border px-3 py-1.5 text-sm transition ${on ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"}`;
+
+const ALL_EQ = BLOCK_DATA.vybaveni.map((v) => v.id);
+const LEVELS: [Level, string][] = [["zac", "Začátečník"], ["mirne", "Mírně pokročilý"], ["pokr", "Pokročilý"]];
+const STORE = "mycoach-bloky-params";
+
+const DEFAULTS: PlanParams = {
+  delka: 60, lidi: 1, trener: false, uroven: "mirne", vybaveni: ALL_EQ,
+  rezim: "sablona", sablona: "technika", vlastni: ["rozcvicka", "lapy", "pytel", "zklidneni"], sampioni: false,
+};
+
+const fazeName = (id: string) => BLOCK_DATA.faze.find((f) => f.id === id)?.nazev ?? id;
+const mm = (min: number) => `${Math.floor(min / 60) ? Math.floor(min / 60) + " h " : ""}${min % 60} min`;
+
+export function BlockPlanner({ userName, cues, recentRuns }: { userName: string; cues?: Record<string, string[]>; recentRuns: string[][] }) {
+  const [p, setP] = useState<PlanParams>(DEFAULTS);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [ver, force] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const logId = useRef<Promise<string> | null>(null);
+
+  // poslední nastavení si pamatuj v prohlížeči
+  useEffect(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE) || "null");
+      // jednorázově po načtení (localStorage na serveru není, proto ne v useState)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (s && typeof s === "object") setP({ ...DEFAULTS, ...s });
+    } catch { /* nevadí */ }
+  }, []);
+  useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch { /* nevadí */ } }, [p]);
+
+  const set = <K extends keyof PlanParams>(k: K, v: PlanParams[K]) => { setP((x) => ({ ...x, [k]: v })); setPlan(null); };
+  const toggle = (k: "vybaveni" | "vlastni", id: string) =>
+    set(k, p[k].includes(id) ? p[k].filter((x) => x !== id) : [...p[k], id]);
+
+  const build = () => setPlan(generatePlan(p, Date.now() % 2147483647, recentRuns));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pauses = useMemo(() => (plan ? orgPauses(plan, p) : []), [plan, p, ver]);
+  const segments = useMemo(() => (plan && playing ? planToSegments(plan, p) : []), [plan, p, playing]);
+  const orgMin = Math.round(pauses.reduce((a, x) => a + x.sec, 0) / 60);
+  const recent = useMemo(() => new Set(recentRuns.slice(0, 3).flat()), [recentRuns]);
+  const tpl = BLOCK_DATA.sablony.find((s) => s.id === p.sablona);
+
+  if (playing && plan) {
+    return (
+      <Trainer
+        userName={userName}
+        cues={cues}
+        preset={{ title: tpl && p.rezim === "sablona" ? tpl.nazev : "Trénink z bloků", sportSlug: "box", segments }}
+        onBack={() => setPlaying(false)}
+        onStart={() => {
+          logId.current = logBlockTrainingStart({
+            title: tpl && p.rezim === "sablona" ? tpl.nazev : "Trénink z bloků",
+            durationMin: plan.total + orgMin,
+            blockIds: plan.items.map((i) => i.blok.id),
+            params: { ...p, vybaveni: p.vybaveni.length === ALL_EQ.length ? "vse" : p.vybaveni },
+          }).catch(() => "");
+        }}
+        onComplete={(t) => {
+          void logId.current?.then((id) => { if (id) void completeBlockTraining(id, t.durationMin, t.rounds); }).catch(() => {});
+        }}
+        presetIntro={<>Ahoj <b>{userName}</b>. Před každým blokem hlas přečte, co se dělá. Kola, pauzy i přípravu (bandáže, pití, přesun) odpočítá sám.</>}
+      />
+    );
+  }
+
+  return (
+    <main className="min-h-dvh overflow-x-hidden bg-gradient-to-b from-zinc-50 to-zinc-100/40">
+      <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-white/70 backdrop-blur-md">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+          <Link href="/dashboard" className="transition hover:opacity-80"><Brand /></Link>
+          <Link href="/dashboard" className="text-sm text-zinc-500 transition hover:text-zinc-900">← Přehled</Link>
+        </div>
+      </header>
+      <section className="mx-auto max-w-4xl space-y-5 px-3 py-4 sm:px-6 sm:py-8">
+        <div className={card}>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Boxerský trénink</h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Složí se z ověřených bloků v pořadí rozcvička → technika → zátěž → zklidnění. Bloky z tvých posledních tréninků dostanou přednost jiné.{" "}
+            <Link href="/trening/kola" className="underline">Rychlá kola (původní generátor)</Link>
+          </p>
+
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <div className="flex justify-between"><span className={label}>Délka</span><b className="text-sm">{p.delka} min</b></div>
+              <input className="mt-2 w-full accent-zinc-900" type="range" min={15} max={120} step={5} value={p.delka} onChange={(e) => set("delka", Number(e.target.value))} />
+            </div>
+            <div>
+              <div className="flex justify-between"><span className={label}>Počet lidí</span><b className="text-sm">{p.lidi}</b></div>
+              <input className="mt-2 w-full accent-zinc-900" type="range" min={1} max={12} step={1} value={p.lidi} onChange={(e) => set("lidi", Number(e.target.value))} />
+              <label className="mt-2 flex items-center gap-2 text-sm text-zinc-700">
+                <input type="checkbox" checked={p.trener} onChange={(e) => set("trener", e.target.checked)} /> S trenérem (drží lapy)
+              </label>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <span className={label}>Úroveň</span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {LEVELS.map(([k, t]) => <button key={k} className={chip(p.uroven === k)} onClick={() => set("uroven", k)}>{t}</button>)}
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <span className={label}>Typ tréninku</span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {BLOCK_DATA.sablony.map((s) => (
+                <button key={s.id} title={s.popis} className={chip(p.rezim === "sablona" && p.sablona === s.id)}
+                  onClick={() => { setP((x) => ({ ...x, rezim: "sablona", sablona: s.id, ...(s.id === "doma" ? { vybaveni: HOME_EQUIPMENT } : {}) })); setPlan(null); }}>
+                  {s.nazev}
+                </button>
+              ))}
+              <button className={chip(p.rezim === "vlastni")} onClick={() => set("rezim", "vlastni")}>Vybrat bloky sám</button>
+            </div>
+            {p.rezim === "sablona" && tpl ? <p className="mt-2 text-sm text-zinc-500">{tpl.popis}</p> : null}
+            {p.rezim === "vlastni" ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {BLOCK_DATA.faze.map((f) => <button key={f.id} className={chip(p.vlastni.includes(f.id))} onClick={() => toggle("vlastni", f.id)}>{f.nazev}</button>)}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="mt-5">
+            <span className={label}>Vybavení, které máte</span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button className={chip(false)} onClick={() => set("vybaveni", ALL_EQ)}>Tělocvična (vše)</button>
+              <button className={chip(false)} onClick={() => set("vybaveni", HOME_EQUIPMENT)}>Doma (švihadlo, činky, gumy)</button>
+              <button className={chip(false)} onClick={() => set("vybaveni", [])}>Nic</button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {BLOCK_DATA.vybaveni.map((v) => (
+                <button key={v.id} className={`${chip(p.vybaveni.includes(v.id))} !px-2 !py-1 !text-xs`} onClick={() => toggle("vybaveni", v.id)}>{v.nazev}</button>
+              ))}
+            </div>
+          </div>
+
+          <label className="mt-5 flex items-center gap-2 text-sm text-zinc-700">
+            <input type="checkbox" checked={p.sampioni} onChange={(e) => set("sampioni", e.target.checked)} /> Přednost blokům podle šampionů (Lomačenko, Mayweather, Tyson…)
+          </label>
+
+          <button className="mt-6 w-full rounded-xl bg-zinc-900 px-5 py-3 text-base font-medium text-white transition hover:bg-zinc-800 disabled:opacity-40"
+            disabled={p.rezim === "vlastni" && !p.vlastni.length} onClick={build}>
+            {plan ? "Sestavit jiný" : "Sestavit trénink"}
+          </button>
+        </div>
+
+        {plan ? (
+          <div className={card}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-lg font-semibold text-zinc-900">Plán tréninku</h2>
+              <span className="text-sm text-zinc-500">bloky {mm(plan.total)}{orgMin ? ` + příprava a pauzy ${orgMin} min` : ""}</span>
+            </div>
+            {plan.notes.map((n) => <p key={n} className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{n}</p>)}
+            <ol className="mt-4 space-y-2">
+              {plan.items.map((it, i) => (
+                <li key={it.blok.id + i}>
+                  {pauses.filter((x) => x.before === i).map((x) => (
+                    <div key={x.name} className="mb-2 rounded-lg border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-500">⏸ {x.name} · {Math.round(x.sec / 60 * 10) / 10} min</div>
+                  ))}
+                  <div className="rounded-xl border border-zinc-200 p-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <button className="text-left" onClick={() => setOpen(open === it.blok.id ? null : it.blok.id)}>
+                        <span className="text-xs uppercase tracking-wide text-zinc-500">{fazeName(it.faze)} · {it.min} min</span>
+                        <b className="block text-zinc-900">{it.blok.nazev}</b>
+                        <span className="text-sm text-zinc-500">{it.blok.format} · {it.lidiText}{recent.has(it.blok.id) ? " · nedávno" : ""}</span>
+                      </button>
+                      <button className="shrink-0 rounded-lg border border-zinc-300 px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100"
+                        onClick={() => { reroll(plan, i, p, Date.now() % 2147483647); force((x) => x + 1); }}>
+                        Jiný blok
+                      </button>
+                    </div>
+                    {open === it.blok.id ? (
+                      <div className="mt-2 text-sm text-zinc-700">
+                        <p>{it.blok.popis}</p>
+                        <ul className="mt-1 list-disc pl-5">{it.blok.body.map((b) => <li key={b}>{b}</li>)}</ul>
+                        {it.blok.varianty.length ? <p className="mt-1 text-zinc-500">Varianty: {it.blok.varianty.join(" · ")}</p> : null}
+                        {it.lichy ? <p className="mt-1 text-amber-700">{it.lichy}</p> : null}
+                        {it.blok.inspirace ? <p className="mt-1 text-zinc-500">Inspirace: {it.blok.inspirace}</p> : null}
+                        {it.blok.zdroj?.url ? <a className="mt-1 inline-block text-xs text-zinc-500 underline" href={it.blok.zdroj.url} target="_blank" rel="noopener noreferrer">Zdroj: {it.blok.zdroj.nazev}</a> : null}
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <button className="mt-5 w-full rounded-xl bg-red-600 px-5 py-3 text-base font-medium text-white transition hover:bg-red-500"
+              disabled={!plan.items.length} onClick={() => setPlaying(true)}>
+              ▶ Pokračovat k tréninku
+            </button>
+          </div>
+        ) : null}
+      </section>
+    </main>
+  );
+}
