@@ -43,7 +43,8 @@ export interface PlanParams {
   trener: boolean;
   uroven: Level;
   vybaveni: string[];
-  rezim: "sablona" | "vlastni";
+  rezim: "lapypytel" | "sablona" | "vlastni";
+  co: string[]; // režim lapypytel: které části (lapy, dvojice_stridani, pytel)
   sablona: string;
   vlastni: string[]; // id fází
   sampioni: boolean; // přednost blokům inspirovaným šampiony
@@ -136,7 +137,15 @@ function overlap(a: Block, b: Block) {
   return n;
 }
 
+/** Režim „Lapy a pytel“: jen hlavní část tréninku, v tomto pořadí a poměru. */
+export const LP_PARTS: [string, string, number][] = [
+  ["lapy", "Lapy ve dvojici (navzájem si držíte)", 55],
+  ["dvojice_stridani", "Nácviky ve dvojici bez lap", 25],
+  ["pytel", "Pytel", 45],
+];
+
 function phasePlan(p: PlanParams, data: BlockData) {
+  if (p.rezim === "lapypytel") return LP_PARTS.filter(([f]) => p.co.includes(f)).map(([faze, , w]) => ({ faze, w }));
   if (p.rezim === "sablona") {
     const t = data.sablony.find((s) => s.id === p.sablona) || data.sablony[0];
     return t.faze.map(([faze, w]) => ({ faze, w }));
@@ -245,7 +254,14 @@ function generateRaw(p: PlanParams, data: BlockData, seed: number, recent: Map<s
  * první průchod zjistí, kolik pauz vyjde, druhý dá blokům o to méně času.
  * `recent` = id bloků z posledních tréninků (index = jak dávno).
  */
-export function generatePlan(p: PlanParams, seed: number, recentRuns: string[][] = [], data = BLOCK_DATA): Plan {
+export function generatePlan(p0: PlanParams, seed: number, recentRuns: string[][] = [], data = BLOCK_DATA): Plan {
+  // v režimu lapy a pytel se počítá jen s lapami a pytlem, ať nevypadnou bloky na ostatní pomůcky
+  const p = p0.rezim === "lapypytel" ? { ...p0, vybaveni: ["lapy", "pytel"] } : p0;
+  if (swapsRoles(p)) {
+    // lapy ve dvojici: blok musí pojmout aspoň dvě kola (každý jednou boxuje)
+    data = { ...data, bloky: data.bloky.map((b) => b.faze !== "lapy" ? b
+      : { ...b, delkaMin: Math.max(b.delkaMin, 6), delka: Math.max(b.delka, 7), delkaMax: Math.max(b.delkaMax, 9) }) };
+  }
   const recent = new Map<string, number>();
   recentRuns.forEach((ids, i) => ids.forEach((id) => { if (!recent.has(id)) recent.set(id, i); }));
   const first = generateRaw(p, data, seed, recent);
@@ -255,7 +271,11 @@ export function generatePlan(p: PlanParams, seed: number, recentRuns: string[][]
   return plan;
 }
 
-export function reroll(plan: Plan, idx: number, p: PlanParams, seed: number, data = BLOCK_DATA): boolean {
+/** Lapy drží parťák → po kole se boxer a držitel vymění. */
+export const swapsRoles = (p: PlanParams) => p.lidi >= 2 && !p.trener;
+
+export function reroll(plan: Plan, idx: number, p0: PlanParams, seed: number, data = BLOCK_DATA): boolean {
+  const p = p0.rezim === "lapypytel" ? { ...p0, vybaveni: ["lapy", "pytel"] } : p0;
   const it = plan.items[idx];
   const usedIds = new Set(plan.items.map((i) => i.blok.id));
   const prev = idx > 0 ? plan.items[idx - 1].blok : null;
@@ -292,7 +312,8 @@ export interface OrgPause { before: number; sec: number; name: string; voice: st
 export function orgPauses(plan: Plan, p: PlanParams): OrgPause[] {
   const out: OrgPause[] = [];
   const eq = (id: string) => BLOCK_DATA.vybaveni.find((v) => v.id === id)?.nazev.toLowerCase() || id;
-  let gloves = false, guards = false, sinceDrink = 0;
+  // jen hlavní část (lapy a pytel): bandáže a rozcvičku řešíte sami
+  let gloves = p.rezim === "lapypytel", guards = p.rezim === "lapypytel", sinceDrink = 0;
   plan.items.forEach((it, i) => {
     const b = it.blok;
     if (i > 0 && sinceDrink >= 20) {
@@ -329,7 +350,10 @@ const sec = (n: number, unit: string) => Math.round(unit.startsWith("min") ? n *
 /** Časovaná kola z textu formátu; null = blok na opakování (jeden úsek). */
 export function parseRounds(format: string): { workSec: number; restSec: number } | null {
   const m = format.match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*(?:kol[a]?|sérií|stanovišť|cviků|pozic)?\s*×\s*(\d+)(?:\s*[–-]\s*(\d+))?\s*(min|s)\b/);
-  if (!m) return null;
+  if (!m) {
+    const k = format.match(/^(\d+)(?:\s*[–-]\s*(\d+))?\s*kol/);
+    return k ? { workSec: 180, restSec: 60 } : null;
+  }
   const workSec = sec(num(m[3], m[4]), m[5]);
   const r = format.match(/pauz[ay]\s*(\d+)(?:\s*[–-]\s*(\d+))?\s*(min|s)\b/) || format.match(/\/\s*(\d+)(?:\s*[–-]\s*(\d+))?\s*(min|s)\b/);
   const restSec = r ? sec(num(r[1], r[2]), r[3]) : workSec >= 120 ? 60 : workSec >= 45 ? 30 : 15;
@@ -340,9 +364,28 @@ export function parseRounds(format: string): { workSec: number; restSec: number 
 /** Úvod bloku trvá podle délky pokynů (≈ 0,42 s na slovo + rezerva), 15–75 s. */
 const introSec = (text: string) => Math.min(75, Math.max(15, Math.round(text.split(/\s+/).length * 0.42) + 8));
 
-function spokenBlock(it: PlanItem): string {
+/** Bez trenéra drží lapy parťák – v textech lap „trenér“ → „držitel lap“. */
+export function holderText(text: string, it: PlanItem, p: PlanParams): string {
+  if (p.trener || it.blok.lide.typ !== "trener") return text;
+  // konec slova hlídá lookahead (\b v JS nezná diakritiku); „trenérský pás“ zůstane
+  const forms: [RegExp, string][] = [
+    [/([Tt])renérovi(?!\p{L})/gu, "držiteli lap"], [/([Tt])renérem(?!\p{L})/gu, "držitelem lap"],
+    [/([Tt])renéra(?!\p{L})/gu, "držitele lap"], [/([Tt])renér(?!\p{L})/gu, "držitel lap"],
+  ];
+  let out = text;
+  for (const [re, to] of forms) out = out.replace(re, (_m, t: string) => (t === "T" ? to[0].toUpperCase() + to.slice(1) : to));
+  return out;
+}
+
+/** Popis bloku na obrazovku i do hlasu (bez trenéra s držitelem lap). */
+export function blockText(it: PlanItem, p: PlanParams) {
+  return { popis: holderText(it.blok.popis, it, p), body: it.blok.body.map((x) => holderText(x, it, p)) };
+}
+
+function spokenBlock(it: PlanItem, p: PlanParams): string {
   const b = it.blok;
-  const parts = [b.nazev.replace(/\s*\([^)]*\)/g, ""), b.popis, ...b.body];
+  const t = blockText(it, p);
+  const parts = [b.nazev.replace(/\s*\([^)]*\)/g, ""), t.popis, ...t.body];
   if (it.lidiText && it.lidiText !== "Sám") parts.push(it.lidiText);
   if (it.lichy) parts.push(it.lichy);
   return parts.join(". ").replace(/\.\./g, ".").replace(/\s+/g, " ");
@@ -358,22 +401,34 @@ export function planToSegments(plan: Plan, p: PlanParams): Segment[] {
     }
     const b = it.blok;
     const fazeName = BLOCK_DATA.faze.find((f) => f.id === it.faze)?.nazev ?? it.faze;
-    const intro = spokenBlock(it);
+    const intro = spokenBlock(it, p);
+    const t = blockText(it, p);
+    const screen = [t.popis, ...t.body].join(" · ");
+    // lapy ve dvojici bez trenéra: po každém kole se držitel a boxer vymění
+    const swap = it.faze === "lapy" && swapsRoles(p);
     const iSec = introSec(intro);
     out.push({ kind: "prepare", name: `${fazeName}: ${b.nazev}`, voiceText: intro, duration: iSec, blockId: b.id });
     const total = it.min * 60 - iSec;
     const r = parseRounds(b.format);
     if (!r) {
-      out.push({ kind: "work", name: b.nazev, spokenName: "Jdeme na to", voiceText: b.format, duration: Math.max(60, total), roles: it.lidiText, blockId: b.id });
+      out.push({ kind: "work", name: b.nazev, spokenName: "Jdeme na to", voiceText: b.format, screenText: screen, duration: Math.max(60, total), roles: it.lidiText, blockId: b.id });
       return;
     }
-    const n = Math.max(1, Math.round((total + r.restSec) / (r.workSec + r.restSec)));
+    let n = Math.max(1, Math.round((total + r.restSec) / (r.workSec + r.restSec)));
     let work = r.workSec, rest = r.restSec;
-    if (n > 1) rest = Math.min(r.restSec * 2, Math.max(10, Math.round(r.restSec * 0.5), Math.round((total - n * work) / (n - 1))));
+    if (swap) {
+      // každý z dvojice stejně kol; mezi koly jen výměna lap
+      n = Math.max(2, 2 * Math.round(n / 2));
+      rest = 30;
+      work = Math.min(r.workSec, Math.max(60, Math.round((total - (n - 1) * rest) / n)));
+    } else if (n > 1) rest = Math.min(r.restSec * 2, Math.max(10, Math.round(r.restSec * 0.5), Math.round((total - n * work) / (n - 1))));
     else work = Math.min(Math.round(r.workSec * 1.5), Math.max(Math.round(r.workSec * 0.5), total));
     for (let k = 1; k <= n; k++) {
-      out.push({ kind: "work", name: b.nazev, spokenName: k === 1 ? "Start" : `Kolo ${k}`, voiceText: "", duration: work,
-        roles: it.lidiText, roundNum: k, totalRoundsInPhase: n, blockId: b.id });
+      out.push({ kind: "work", name: b.nazev, spokenName: k === 1 ? "Start" : swap ? `Výměna rolí. Kolo ${k}` : `Kolo ${k}`, voiceText: "",
+        screenText: screen, duration: work, blockId: b.id, roundNum: k, totalRoundsInPhase: n,
+        roles: !swap ? it.lidiText : p.lidi % 2
+          ? `${it.lidiText} · po kole se posuňte: boxer → drží lapy → (v trojici) pauza`
+          : `${it.lidiText} · boxuje ${k % 2 ? "první" : "druhý"} z dvojice, ${k % 2 ? "druhý" : "první"} drží lapy` });
       if (k < n) out.push({ kind: "rest", name: "Pauza", duration: rest, blockId: b.id });
     }
   });

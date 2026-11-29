@@ -39,6 +39,7 @@ export interface Segment {
   totalRoundsInPhase?: number;
   nextName?: string; // název následujícího segmentu (doplněno po sestavení)
   audioUrl?: string; // MP3 instrukce – přehraje se místo čtení (TTS)
+  screenText?: string; // text na obrazovku během úseku (kombinace bloku), nečte se
   blockId?: string; // blok tréninku z box-bloky.json (plánovač z bloků)
 }
 

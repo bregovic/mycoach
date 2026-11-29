@@ -692,7 +692,7 @@ export function Trainer({
             <div className={`h-full ${st.bar} transition-[width] duration-1000 ease-linear`} style={{ width: `${pct}%` }} />
           </div>
           <div className="mt-3 break-words text-lg font-semibold text-zinc-900 sm:mt-4 sm:text-xl">{seg?.name}</div>
-          {seg?.voiceText && seg.kind === "work" && <div className="mt-1 break-words text-sm text-zinc-500">{seg.voiceText}</div>}
+          {(seg?.screenText || (seg?.kind === "work" && seg.voiceText)) && <div className="mt-1 break-words text-sm text-zinc-500">{seg.screenText || seg.voiceText}</div>}
           {seg?.roles && (
             <div className="mt-3 inline-block rounded-lg border border-dashed border-amber-400 px-3 py-1.5 text-sm text-amber-700">
               {seg.roles}
