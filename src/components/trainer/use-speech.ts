@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { hlasIndex, hlasUrl, vety } from "@/lib/trainer/hlas";
+import { hlasIndex, hlasUrl, vety, vyslovnost } from "@/lib/trainer/hlas";
 
 export interface SpeechState {
   supported: boolean;
@@ -92,7 +92,7 @@ export function useSpeech(): SpeechState {
 
   // Jedna věta hlasem prohlížeče.
   const ttsSentence = useCallback((text: string, done: () => void) => {
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(vyslovnost(text));
     const v = voicesRef.current.find((x) => x.voiceURI === uriRef.current);
     if (v) {
       u.voice = v;

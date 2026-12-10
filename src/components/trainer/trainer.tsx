@@ -115,7 +115,8 @@ export function Trainer({
   const instrRef = useRef<HTMLAudioElement | null>(null);
   const cueRef = useRef<HTMLAudioElement | null>(null);
   const cuesRef = useRef<Record<string, string[]>>(cues ?? {});
-  cuesRef.current = cues ?? {};
+  // S namluvenými pokyny mluví jen Hanka – vlastní nahrávky (Miky) se nepouštějí, místo nich gong.
+  cuesRef.current = speech.hanka ? {} : (cues ?? {});
 
   // Předohlášení: instrukce dalšího cviku se přehraje během pauzy, načasovaná
   // tak, aby skončila zhruba se startem cviku (plynulé navázání).
@@ -603,6 +604,11 @@ export function Trainer({
             <input type="checkbox" className="accent-zinc-900" checked={speech.hanka} onChange={(e) => speech.setHanka(e.target.checked)} />
             Namluvené pokyny (hlas Hanka)
           </label>
+          {cues && Object.keys(cues).length > 0 && (
+            <p className="-mt-2 text-xs text-zinc-500">
+              {speech.hanka ? "Mluví jen Hanka, tvoje nahrávky (Moje zvuky) se nepouštějí." : "Hrají tvoje nahrávky (Moje zvuky), pokyny čte hlas prohlížeče."}
+            </p>
+          )}
           <div>
             <label className="text-xs font-medium uppercase tracking-wide text-zinc-500">{speech.hanka ? "Hlas pro ostatní texty" : "Hlas (čeština)"}</label>
             <select className={`${inputCls} mt-1`} value={speech.voiceURI ?? ""} onChange={(e) => speech.setVoiceURI(e.target.value)}>

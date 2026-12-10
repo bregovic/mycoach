@@ -33,9 +33,18 @@ def key(s):
 # výslovnost: přejatá slova čte čeština tvrdě (ti → ty, di → dy); v textu zůstává pravopis
 PRON = [("trénink", "trénynk"), ("direkt", "dyrekt"), ("medicinbal", "medycynbal"), ("statick", "statyck"),
         ("taktick", "taktyck"), ("pivot", "pyvot"), ("drill", "dril")]
+# anglické boxerské výrazy čte česky po písmenech (jab → „jab“) → přepis podle výslovnosti;
+# stejný seznam je v src/lib/trainer/hlas.ts (ANGLICTINA) pro hlas prohlížeče
+ANGLICTINA = [(r"\bworld's greatest stretch", "vórlds grejtest streč"), (r"\bhollow body hold", "holou body hould"),
+              (r"\bslip and rip", "slip end rip"), (r"\bwillie bag", "vily beg"), (r"\bjab", "džeb"),
+              (r"\bfeint", "fejnt"), (r"\broll", "roul"), (r"\bshuffle", "šafl"), (r"\bparry", "pery"),
+              (r"\bplank", "plenk"), (r"\bfinisher", "fynyšr"), (r"\bskipping", "skipynk"),
+              (r"\bkettlebell", "ketlbel"), (r"\bsparring", "sparynk")]
 
 
 def spoken(s):
+    for a, b in ANGLICTINA:
+        s = re.sub(a, lambda m: b.capitalize() if m.group(0)[0].isupper() else b, s, flags=re.I)
     for a, b in PRON:
         s = re.sub(a, lambda m: b.capitalize() if m.group(0)[0].isupper() else b, s, flags=re.I)
     # kombinace čísly: 1-2-3b-2 → „jedna dva tři na tělo dva“ (čárka až mezi kombinacemi)
