@@ -131,43 +131,120 @@ export function Trainer({
   const holdRef = useRef(false);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Přehraje náhodný uživatelský zvukový pokyn daného typu. Vrací, zda něco hrálo.
-  const playCue = useCallback((type: string): boolean => {
-    const arr = cuesRef.current[type];
-    if (!arr || arr.length === 0) return false;
-    const url = arr[Math.floor(Math.random() * arr.length)];
-    try {
-      if (!cueRef.current) cueRef.current = new Audio();
-      cueRef.current.onended = null;
-      cueRef.current.src = url;
-      void cueRef.current.play().catch(() => {});
-    } catch {
-      /* ignore */
-    }
-    return true;
+  // --- Jeden hlas najednou ---------------------------------------------------
+  // Nahrané cue (vlastní MP3 uživatele) a pokyny (MP3 instrukce nebo čtený hlas)
+  // jsou dva různé přehrávače. Bez koordinace mluvily přes sebe – pokyn ke cviku
+  // začal uprostřed nahraného „začínáme“ a nahraný odpočet zazněl do instrukce.
+  // Pravidla: pokyn počká, až dohraje cue; cue přes běžící pokyn nezazní –
+  // začátek/konec kola místo něj dá gong (čas kola se posunout nesmí), odpočet
+  // se vynechá (pípání zůstává), výměna/střídání počká, až pokyn domluví.
+  const cueBusy = useCallback(() => {
+    const c = cueRef.current;
+    return !!c && !!c.src && !c.paused && !c.ended;
   }, []);
+  const talkBusy = useCallback(() => {
+    const a = instrRef.current;
+    const instr = !!a && !!a.src && !a.paused && !a.ended;
+    const tts = typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking;
+    return instr || tts;
+  }, []);
+  // Co čeká na dohrání cue (pokyny). Maže se při přechodu na jiný úsek.
+  const afterCueRef = useRef<(() => void)[]>([]);
+  const flushAfterCue = useCallback(() => {
+    const q = afterCueRef.current;
+    afterCueRef.current = [];
+    q.forEach((fn) => fn());
+  }, []);
+  const whenCueDone = useCallback(
+    (fn: () => void) => {
+      if (cueBusy()) afterCueRef.current.push(fn);
+      else fn();
+    },
+    [cueBusy],
+  );
+  const waitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Spustí MP3 cue; po dohrání zavolá onEnd a pak pokyny, které na cue čekaly.
+  const startCue = useCallback(
+    (url: string, onEnd?: () => void) => {
+      if (!cueRef.current) cueRef.current = new Audio();
+      const c = cueRef.current;
+      let finished = false;
+      const done = () => {
+        if (finished || cueRef.current !== c) return;
+        finished = true;
+        c.onended = c.onerror = null;
+        onEnd?.();
+        flushAfterCue();
+      };
+      c.onended = done;
+      c.onerror = done;
+      c.src = url;
+      void c.play().catch(done);
+    },
+    [flushAfterCue],
+  );
+
+  // Přehraje náhodný uživatelský zvukový pokyn daného typu. Vrací, zda se cue
+  // „vyřídil“ (zahrál, nahradil gongem, odložil nebo vynechal) – false jen když
+  // uživatel cue toho typu nemá (pak volající použije gong / čtený hlas).
+  const playCue = useCallback(
+    (type: string): boolean => {
+      const arr = cuesRef.current[type];
+      if (!arr || arr.length === 0) return false;
+      const url = arr[Math.floor(Math.random() * arr.length)];
+      try {
+        if (talkBusy()) {
+          if (type === "countdown") return true; // pípání odpočtu běží dál
+          if (type === "half_swap" || type === "switch") {
+            // počkej, až pokyn domluví (nejvýš ~8 s, pak už nemá smysl)
+            const started = Date.now();
+            const waitIdx = idxRef.current;
+            const wait = () => {
+              if (idxRef.current !== waitIdx) return;
+              if (talkBusy() && Date.now() - started < 8000) {
+                waitTimerRef.current = setTimeout(wait, 250);
+                return;
+              }
+              if (!talkBusy()) startCue(url);
+            };
+            wait();
+            return true;
+          }
+          audio.playBell(type === "start" || type === "finish");
+          return true;
+        }
+        startCue(url);
+      } catch {
+        /* ignore */
+      }
+      return true;
+    },
+    [talkBusy, startCue, audio],
+  );
 
   // Přehraje cue a po jeho dokončení zavolá onEnd (sekvenčně, ať se nepřekrývá
   // s instrukcí). Když cue není, vrátí false (onEnd nezavolá – řeší volající).
-  const playCueThen = useCallback((type: string, onEnd: () => void): boolean => {
-    const arr = cuesRef.current[type];
-    if (!arr || arr.length === 0) return false;
-    const url = arr[Math.floor(Math.random() * arr.length)];
-    try {
-      if (!cueRef.current) cueRef.current = new Audio();
-      const done = () => {
-        if (cueRef.current) cueRef.current.onended = null;
+  const playCueThen = useCallback(
+    (type: string, onEnd: () => void): boolean => {
+      const arr = cuesRef.current[type];
+      if (!arr || arr.length === 0) return false;
+      const url = arr[Math.floor(Math.random() * arr.length)];
+      try {
+        if (talkBusy()) {
+          // přes běžící pokyn nahrávku nepouštěj – gong a hned dál
+          audio.playBell(type === "start" || type === "finish");
+          onEnd();
+          return true;
+        }
+        startCue(url, onEnd);
+      } catch {
         onEnd();
-      };
-      cueRef.current.onended = done;
-      cueRef.current.onerror = done;
-      cueRef.current.src = url;
-      void cueRef.current.play().catch(done);
-    } catch {
-      onEnd();
-    }
-    return true;
-  }, []);
+      }
+      return true;
+    },
+    [talkBusy, startCue, audio],
+  );
 
   // „Start" zvuk úseku – nahraný technický cue, jinak gong.
   const playStartCue = useCallback(
@@ -219,7 +296,7 @@ export function Trainer({
 
   // Přečte instrukci úseku (nahraná MP3 má přednost před TTS). Po instrukci zazní
   // coop pokyn. onDone se zavolá po dočtení (nebo hned, je-li ztišeno/prázdné).
-  const readInstruction = useCallback(
+  const readInstructionNow = useCallback(
     (sg: Segment, onDone?: () => void) => {
       if (sg.audioUrl) {
         if (speech.muted) {
@@ -250,6 +327,11 @@ export function Trainer({
     },
     [speech, announceCoop],
   );
+  // Pokyn nikdy nezačne do hrajícího cue – počká, až dohraje.
+  const readInstruction = useCallback(
+    (sg: Segment, onDone?: () => void) => whenCueDone(() => readInstructionNow(sg, onDone)),
+    [whenCueDone, readInstructionNow],
+  );
 
 
   const goTo = useCallback(
@@ -258,6 +340,12 @@ export function Trainer({
       // ukliď naplánované předohlášení a pozdržení
       preRef.current = { work: null, leadSec: 0, announced: false };
       holdRef.current = false;
+      // pokyny odložené za cue a čekání na výměnu patří předchozímu úseku
+      afterCueRef.current = [];
+      if (waitTimerRef.current) {
+        clearTimeout(waitTimerRef.current);
+        waitTimerRef.current = null;
+      }
       if (holdTimerRef.current) {
         clearTimeout(holdTimerRef.current);
         holdTimerRef.current = null;
@@ -486,6 +574,11 @@ export function Trainer({
     preRef.current = { work: null, leadSec: 0, announced: false };
     preAnnouncedWorkIdxRef.current = -1;
     holdRef.current = false;
+    afterCueRef.current = [];
+    if (waitTimerRef.current) {
+      clearTimeout(waitTimerRef.current);
+      waitTimerRef.current = null;
+    }
     if (holdTimerRef.current) {
       clearTimeout(holdTimerRef.current);
       holdTimerRef.current = null;
