@@ -145,9 +145,8 @@ export function Trainer({
   const talkBusy = useCallback(() => {
     const a = instrRef.current;
     const instr = !!a && !!a.src && !a.paused && !a.ended;
-    const tts = typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking;
-    return instr || tts;
-  }, []);
+    return instr || speech.speaking();
+  }, [speech]);
   // Co čeká na dohrání cue (pokyny). Maže se při přechodu na jiný úsek.
   const afterCueRef = useRef<(() => void)[]>([]);
   const flushAfterCue = useCallback(() => {
@@ -600,8 +599,12 @@ export function Trainer({
       <h2 className="text-lg font-semibold text-zinc-900">Hlas a zvuk</h2>
       {speech.supported ? (
         <div className="mt-4 space-y-4">
+          <label className="flex items-center gap-2 text-sm text-zinc-700">
+            <input type="checkbox" className="accent-zinc-900" checked={speech.hanka} onChange={(e) => speech.setHanka(e.target.checked)} />
+            Namluvené pokyny (hlas Hanka)
+          </label>
           <div>
-            <label className="text-xs font-medium uppercase tracking-wide text-zinc-500">Hlas (čeština)</label>
+            <label className="text-xs font-medium uppercase tracking-wide text-zinc-500">{speech.hanka ? "Hlas pro ostatní texty" : "Hlas (čeština)"}</label>
             <select className={`${inputCls} mt-1`} value={speech.voiceURI ?? ""} onChange={(e) => speech.setVoiceURI(e.target.value)}>
               {speech.voices.map((v) => (
                 <option key={v.voiceURI} value={v.voiceURI}>
