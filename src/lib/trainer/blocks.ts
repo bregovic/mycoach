@@ -23,6 +23,8 @@ export interface Block {
   uroven: Level | "vse";
   popis: string;
   body: string[];
+  /** Mluvený úvod bloku (plynulý text pro hlas); bez něj se skládá z názvu, popisu a bodů. */
+  hlas?: string;
   varianty: string[];
   zdroj: { nazev: string; url?: string } | null;
   inspirace: string | null;
@@ -362,7 +364,8 @@ export function parseRounds(format: string): { workSec: number; restSec: number 
 }
 
 /** Úvod bloku trvá podle délky pokynů (≈ 0,42 s na slovo + rezerva), 15–75 s. */
-const introSec = (text: string) => Math.min(75, Math.max(15, Math.round(text.split(/\s+/).length * 0.42) + 8));
+// Hanka mluví ~0,5 s na slovo + mezery mezi větami; přehrávač navíc pauzu podrží, dokud pokyn nedomluví.
+const introSec = (text: string) => Math.min(75, Math.max(15, Math.round(text.split(/\s+/).length * 0.55) + 4));
 
 /** Bez trenéra drží lapy parťák – v textech lap „trenér“ → „držitel lap“. */
 export function holderText(text: string, it: PlanItem, p: PlanParams): string {
@@ -382,8 +385,15 @@ export function blockText(it: PlanItem, p: PlanParams) {
   return { popis: holderText(it.blok.popis, it, p), body: it.blok.body.map((x) => holderText(x, it, p)) };
 }
 
-function spokenBlock(it: PlanItem, p: PlanParams): string {
+function spokenBlock(it: PlanItem, p: PlanParams, prev?: PlanItem): string {
   const b = it.blok;
+  if (b.hlas) {
+    const parts = [holderText(b.hlas, it, p)];
+    // kdo s kým – jen co není jasné z textu (počty jsou vidět na displeji); u lap jen poprvé
+    if (b.lide.typ === "trener" && !p.trener && p.lidi >= 2 && prev?.blok.lide.typ !== "trener") parts.push("Lapy si držíte navzájem.");
+    if (it.lichy) parts.push("Při lichém počtu udělejte jednu trojici a po kole se prostřídejte.");
+    return parts.join(" ");
+  }
   const t = blockText(it, p);
   const parts = [b.nazev.replace(/\s*\([^)]*\)/g, ""), t.popis, ...t.body];
   if (it.lidiText && it.lidiText !== "Sám") parts.push(it.lidiText);
@@ -394,21 +404,30 @@ function spokenBlock(it: PlanItem, p: PlanParams): string {
 /** Plán → segmenty přehrávače: úvod bloku (pokyny), kola s pauzami, organizační pauzy. */
 export function planToSegments(plan: Plan, p: PlanParams): Segment[] {
   const pauses = orgPauses(plan, p);
-  const out: Segment[] = [{ kind: "prepare", name: "Příprava na trénink", voiceText: "Trénink začíná. Připravte se.", duration: 10 }];
+  const out: Segment[] = [];
   plan.items.forEach((it, i) => {
-    for (const op of pauses.filter((x) => x.before === i)) {
-      out.push({ kind: "prepare", name: op.name, voiceText: op.voice, duration: op.sec });
-    }
     const b = it.blok;
-    const fazeName = BLOCK_DATA.faze.find((f) => f.id === it.faze)?.nazev ?? it.faze;
-    const intro = spokenBlock(it, p);
+    const intro = spokenBlock(it, p, plan.items[i - 1]);
+    const iSec = introSec(intro);
+    // Pokyn k bloku zazní v pauze před ním: na začátku tréninku, v pauze na pití /
+    // přesun, jinak v krátké pauze po předchozím bloku – žádné zvláštní „čekání“.
+    const ops = pauses.filter((x) => x.before === i);
+    const lead = i === 0 ? "Trénink začíná. První cvičení:" : ops.length ? "Další cvičení:" : "Pauza. Další cvičení:";
+    ops.forEach((op, k) => {
+      const last = k === ops.length - 1;
+      out.push({ kind: "prepare", name: last ? `${op.name} · další: ${b.nazev}` : op.name,
+        voiceText: last ? `${op.voice} ${lead} ${intro}` : op.voice,
+        duration: last ? Math.max(op.sec, introSec(`${op.voice} ${intro}`) + 5) : op.sec, blockId: last ? b.id : undefined });
+    });
+    if (!ops.length) {
+      out.push({ kind: "prepare", name: i === 0 ? `Příprava · ${b.nazev}` : `Pauza · další: ${b.nazev}`,
+        voiceText: `${lead} ${intro}`, duration: iSec + (i === 0 ? 5 : 3), blockId: b.id });
+    }
     const t = blockText(it, p);
     const screen = [t.popis, ...t.body].join(" · ");
     // lapy ve dvojici bez trenéra: po každém kole se držitel a boxer vymění
     const swap = it.faze === "lapy" && swapsRoles(p);
-    const iSec = introSec(intro);
-    out.push({ kind: "prepare", name: `${fazeName}: ${b.nazev}`, voiceText: intro, duration: iSec, blockId: b.id });
-    const total = it.min * 60 - iSec;
+    const total = it.min * 60 - (ops.length ? 0 : iSec);
     const r = parseRounds(b.format);
     if (!r) {
       out.push({ kind: "work", name: b.nazev, spokenName: "Jdeme na to", voiceText: b.format, screenText: screen, duration: Math.max(60, total), roles: it.lidiText, blockId: b.id });

@@ -128,6 +128,7 @@ export function Trainer({
   const preAudioRef = useRef<HTMLAudioElement | null>(null);
   // Index cviku, jehož instrukce už zazněla v pauze (předohlášení); -1 = žádný.
   const preAnnouncedWorkIdxRef = useRef(-1);
+  const overrunRef = useRef(0); // kolik sekund už pauza čeká na dočtení pokynu
   // Pozdržení odpočtu (u aktivní pauzy: nejdřív „konec" + pokyn ke kondici, pak běh).
   const holdRef = useRef(false);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -340,6 +341,7 @@ export function Trainer({
       // ukliď naplánované předohlášení a pozdržení
       preRef.current = { work: null, leadSec: 0, announced: false };
       holdRef.current = false;
+      overrunRef.current = 0;
       // pokyny odložené za cue a čekání na výměnu patří předchozímu úseku
       afterCueRef.current = [];
       if (waitTimerRef.current) {
@@ -456,6 +458,13 @@ export function Trainer({
     if (!sg) return;
     if (holdRef.current) return; // odpočet podržen, dokud nedozní pokyn aktivní pauzy
     const next = tlRef.current - 1;
+    // Pokyn v pauze ještě dobíhá → konec pauzy počká (max ~40 s), ať ho nepřeruší
+    // ohlášení kola ani gong.
+    if ((sg.kind === "rest" || sg.kind === "prepare") && !preRef.current.announced &&
+        next <= Math.max(3, preRef.current.leadSec) && talkBusy() && overrunRef.current < 40) {
+      overrunRef.current++;
+      return;
+    }
     if (next <= 0) {
       goTo(i + 1);
       return;

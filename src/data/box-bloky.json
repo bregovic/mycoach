@@ -590,6 +590,7 @@
         "Kolo 1 snožmo, kolo 2 boxerský krok, kolo 3 střídavě a sprinty",
         "Lehce na špičkách, zápěstí točí lanem"
       ],
+      "hlas": "Švihadlo. První kolo snožmo, druhé boxerským krokem, třetí střídavě a se sprinty. Lehce na špičkách, lano točí zápěstí.",
       "varianty": [
         "Posledních 20 s každého kola dvojité průchody"
       ],
@@ -625,6 +626,7 @@
         "Kruhy rameny s gumou",
         "Kotníky – výpady s kolenem přes špičku"
       ],
+      "hlas": "Mobilita kyčlí a hrudní páteře. World's greatest stretch, otevírání knihy v lehu na boku, devadesát devadesát v kyčlích, rotace trupu v podřepu, kroužení rameny s gumou a výpady s kolenem přes špičku.",
       "varianty": [],
       "zdroj": {
         "nazev": "Boxing Science – rotační síla",
@@ -660,6 +662,7 @@
         "Boxerský krok vpřed a vzad",
         "Sprint 10 m"
       ],
+      "hlas": "Dynamická rozcvička přes sál a zpátky. Výpady s rotací, housenka, frankensteinovy švihy, boční výpady, liftink, zakopávání, boxerský krok vpřed a vzad a nakonec sprint na deset metrů.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -687,6 +690,7 @@
         "Kolo 2: 1-2, 1-2-3",
         "Kolo 3: kombinace + slip/roll"
       ],
+      "hlas": "Stínový box na rozehřátí. Začněte jen nohama a direktem, pak přidejte jedna dva a jedna dva tři, nakonec kombinace s úhyby. Lehce, ať se tělo zahřeje.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -713,6 +717,7 @@
         "Krok a úder zároveň",
         "Ruka se vrací stejnou cestou"
       ],
+      "hlas": "Stínový box, celé kolo jen direkt. Dopředu, dozadu, do stran, dvojitý i trojitý, na hlavu i na tělo. Krok a úder jdou zároveň a ruka se vrací stejnou cestou.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -739,6 +744,7 @@
         "1-2 / 1-2-3 / 2-3-2 / 1-6-3-2",
         "Zrcadlo nebo okno pro kontrolu"
       ],
+      "hlas": "Stínový box, každou minutu jedna kombinace. Jedna dva, pak jedna dva tři, dva tři dva a jedna šest tři dva. Klidné tempo a čistá technika, kontrolujte se v zrcadle.",
       "varianty": [],
       "zdroj": {
         "nazev": "MasterClass – boxerské tréninky",
@@ -770,6 +776,7 @@
         "Malé činky, žádné propínání loktů naplno",
         "Druhé kolo maximální rychlost"
       ],
+      "hlas": "Stínový box s činkami. První kolo s lehkými činkami a lokty nepropínejte naplno. Druhé kolo bez činek a co nejrychleji.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -798,6 +805,7 @@
         "Rychle, ale přesně",
         "Ruce nahoře v krytu"
       ],
+      "hlas": "Koordinační žebřík v boxerském postoji. Vpřed, vzad, stranou, dovnitř a ven, a na konci žebříku jedna dva. Rychle, ale přesně, ruce nahoře v krytu.",
       "varianty": [],
       "zdroj": {
         "nazev": "Boxing Science – metody Lomačenka",
@@ -827,6 +835,7 @@
         "Otáčet se na bříšku chodidla",
         "Po pivotu okamžitě postoj"
       ],
+      "hlas": "Pivoty s údery. Otočte se na přední noze a zakončete jedna dva nebo trojkou. Točte se na bříšku chodidla a po pivotu hned zpátky do postoje.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -853,6 +862,7 @@
         "Krok a úder jako jeden pohyb",
         "Přední noha jde první vpřed, zadní první vzad"
       ],
+      "hlas": "Krok a úder. Krok vpřed s direktem, krok vzad s direktem, krok vlevo s trojkou a krok vpravo s dvojkou. Krok a úder jsou jeden pohyb.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -879,6 +889,7 @@
         "Dopad na obě nohy",
         "Ve studii součást rotačního programu"
       ],
+      "hlas": "Skoky do strany. Co nejdelší odraz do strany a pevný dopad na obě nohy. Osm skoků, pak pauza.",
       "varianty": [],
       "zdroj": {
         "nazev": "Pinto a kol. 2026, Sports 14(5):194",
@@ -910,6 +921,7 @@
         "Lopatka dozadu a dolů",
         "Bez rotace trupu"
       ],
+      "hlas": "Jednoruční veslování. Lopatka dozadu a dolů, trup se netočí. Vyrovnává to tlačné svaly a chrání ramena.",
       "varianty": [],
       "zdroj": {
         "nazev": "Pinto a kol. 2026, Sports 14(5):194",
@@ -939,6 +951,7 @@
         "Celý rozsah",
         "Tělo v jedné linii"
       ],
+      "hlas": "Kliky v různých variantách: klasické, široké, diamantové a na kotoučích. Celý rozsah a tělo v jedné linii.",
       "varianty": [],
       "zdroj": {
         "nazev": "Boxing Science – metody Lomačenka",
@@ -970,6 +983,7 @@
         "Tělo: lapa dole dlaní dovnitř",
         "Trenér občas vrátí direkt"
       ],
+      "hlas": "Lapy, rozcvička na direkt. Trenér volá direkty, bliká lapou a občas direkt vrátí, tak se kryjte. Lapa dole dlaní dovnitř znamená direkt na tělo.",
       "varianty": [],
       "zdroj": {
         "nazev": "Expert Boxing – focus mitt drills",
@@ -1001,6 +1015,7 @@
         "Údery prásknout, ne tlačit",
         "Ruce zpět ke bradě"
       ],
+      "hlas": "Lapy, útočné kombinace od direktu. Jedna jedna dva, jedna dva jedna dva, jedna dva tři dva, jedna dva tři na tělo dva, jedna dva pět dva a jedna šest tři dva. Údery prásknout, netlačit, a ruce hned zpátky k bradě.",
       "varianty": [],
       "zdroj": {
         "nazev": "Expert Boxing – focus mitt drills",
@@ -1032,6 +1047,7 @@
         "Rotace kyčlí",
         "Nepřetahovat úder"
       ],
+      "hlas": "Lapy, kombinace od silného úderu. Dva tři dva, dva pět dva, tři dva jedna dva, tři šest tři dva, šest tři dva a pět šest jedna dva. Točte kyčlemi a údery nepřetahujte.",
       "varianty": [],
       "zdroj": {
         "nazev": "Expert Boxing – focus mitt drills",
@@ -1062,6 +1078,7 @@
       "body": [
         "Ideální pro učení nové kombinace"
       ],
+      "hlas": "Lapy, jedna kombinace na celé kolo. Trenér drží jednu kombinaci a skládá ji úder po úderu. Ideální na učení nové kombinace.",
       "varianty": [],
       "zdroj": {
         "nazev": "Warrior Punch – mitt drills",
@@ -1092,6 +1109,7 @@
       "body": [
         "Kolena dolů na tělové údery"
       ],
+      "hlas": "Lapy, tělo a kryt. Trenér střídá lapy nahoře a háky lapou na tělo. Kryjte loktem a vracejte šest tři nebo tři na tělo tři. Na tělo jděte dolů v kolenou.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1119,6 +1137,7 @@
       "body": [
         "Bez záklonu"
       ],
+      "hlas": "Lapy, chyť a vrať. Trenér dává direkty do zadní rukavice, chytněte je dlaní a hned vraťte direkt. Bez záklonu.",
       "varianty": [],
       "zdroj": {
         "nazev": "Expert Boxing – flinch reflex",
@@ -1148,6 +1167,7 @@
         "Okamžitý návrat",
         "Bez záklonu"
       ],
+      "hlas": "Ve dvojicích direkt za direkt. A hodí direkt, B ho odrazí nebo chytí a hned vrací direkt, a tak pořád dokola. Vracet okamžitě a bez záklonu.",
       "varianty": [],
       "zdroj": {
         "nazev": "Deniz Ates – Partnerwork",
@@ -1177,6 +1197,7 @@
         "Síla 30–50 %",
         "Nohy zpět do postoje"
       ],
+      "hlas": "Ve dvojicích kombinace za kombinaci. A dá jedna dva, B dvakrát kryje a vrací jedna dva. Pak A jedna dva tři, B kryje, kryje, roll a vrací dva tři dva. Síla tak na polovinu a po kombinaci nohy zpátky do postoje.",
       "varianty": [],
       "zdroj": {
         "nazev": "Deniz Ates – Partnerwork",
@@ -1205,6 +1226,7 @@
       "body": [
         "Vnímat, co soupeř dělá"
       ],
+      "hlas": "Ve dvojicích vrať to samé. A hodí libovolnou dvojici úderů, B ji ubrání a vrátí přesně tu samou. Vnímejte, co dělá soupeř.",
       "varianty": [],
       "zdroj": {
         "nazev": "My Boxing Coach – drily",
@@ -1233,6 +1255,7 @@
       "body": [
         "Volající kontroluje techniku"
       ],
+      "hlas": "Ty voláš, já házím. Jeden volá kombinace, druhý je stínuje nebo hází do lap. Volající hlídá techniku. Po minutě se vyměníte.",
       "varianty": [],
       "zdroj": {
         "nazev": "Evolve MMA – partnerské drily",
@@ -1263,6 +1286,7 @@
       "body": [
         "A mění rytmus a feintuje"
       ],
+      "hlas": "Kolo ve dvojicích, jen direkt. A celé kolo útočí jen direktem, mění rytmus a fintuje. B se brání odrazem, chytáním, slipem a krokem vzad.",
       "varianty": [],
       "zdroj": {
         "nazev": "Evolve MMA – partnerské drily",
@@ -1293,6 +1317,7 @@
       "body": [
         "Technika pod tlakem"
       ],
+      "hlas": "Kolo ve dvojicích, jen obrana. A hází jednotlivé údery všech druhů, B se jen brání a drží postoj.",
       "varianty": [],
       "zdroj": {
         "nazev": "My Boxing Coach – drily",
@@ -1321,6 +1346,7 @@
       "body": [
         "Pohyb hlavou a trupem"
       ],
+      "hlas": "Stojící obránce. B nesmí ustoupit nohama, brání se jen hlavou, trupem a kryty.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1349,6 +1375,7 @@
         "Lehký kontakt",
         "Učí vzdálenost"
       ],
+      "hlas": "Sparing jen na direkt. Oba smějí jen direkt, body za čisté zásahy. Lehký kontakt, učíte se vzdálenost.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1374,6 +1401,7 @@
       "body": [
         "Malý pohyb ruky"
       ],
+      "hlas": "Odrážení direktů. Partner dává direkty, vy je odrážíte dlaní zadní ruky a hned vracíte direkt. Jen malý pohyb ruky.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1399,6 +1427,7 @@
       "body": [
         "Nezaklánět hlavu za patu"
       ],
+      "hlas": "Kontra po stažení. Partner hodí jedna dva, vy se stáhnete vzad a hned vracíte dva tři. Hlavu nezaklánějte za patu.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1427,6 +1456,7 @@
         "D'Amatův systém: 1 levý hák hlava, 2 pravý hák hlava, 3 levý zvedák, 4 pravý zvedák, 5 levý hák tělo, 6 pravý hák tělo, 7 direkt hlava, 8 direkt tělo",
         "Pozor: jiné číslování než standardní 1–6"
       ],
+      "hlas": "Čísla na pytli. Partner volá čísla terčů a vy na znamení rychle házíte celou sekvenci. Pozor, čísla tady znamenají terče na pytli, ne běžné číslování úderů.",
       "varianty": [],
       "zdroj": {
         "nazev": "Title Boxing – Cus D'Amato Willie bag",
@@ -1457,6 +1487,7 @@
       "body": [
         "Po kombinaci obrana nebo odchod"
       ],
+      "hlas": "Pytel, kombinace podle úrovně. Začátečníci jedna dva, jedna jedna dva a jedna dva tři. Pokročilí jedna dva tři dva, jedna dva pět dva a pět dva tři. Po každé kombinaci obrana nebo odchod.",
       "varianty": [],
       "zdroj": {
         "nazev": "Legends Boxing – kombinace na pytel",
@@ -1487,6 +1518,7 @@
       "body": [
         "Rotace s každým úderem"
       ],
+      "hlas": "Pytel, jedna strana. Minutu jen přední rukou, třeba jedna jedna tři nebo jedna tři pět, pak minutu jen zadní. Každý úder s rotací.",
       "varianty": [],
       "zdroj": {
         "nazev": "Sweet Science of Fighting – pytel",
@@ -1517,6 +1549,7 @@
       "body": [
         "Malé slipy"
       ],
+      "hlas": "Pytel, pohyb hlavou mezi údery. Jedna dva, slip doprava, dva tři, slip doleva, a znovu. Hlava se hýbe před každým úderem i po něm.",
       "varianty": [],
       "zdroj": {
         "nazev": "Sweet Science of Fighting – pytel",
@@ -1547,6 +1580,7 @@
       "body": [
         "Plynulé dýchání"
       ],
+      "hlas": "Pytel, závěrečné kolo. Pořád v pohybu a pořád údery, ale bez honby za silou. Dýchejte plynule.",
       "varianty": [],
       "zdroj": {
         "nazev": "Sweet Science of Fighting – pytel",
@@ -1577,6 +1611,7 @@
       "body": [
         "Pytel = soupeř, který se otáčí"
       ],
+      "hlas": "Pytel, úhly. Po každé kombinaci změňte úhel, pivotem, úkrokem nebo krokem ven. Nikdy dvě kombinace z jednoho místa.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1604,6 +1639,7 @@
       "body": [
         "3b-3, 5b-2, 6b-3b"
       ],
+      "hlas": "Pytel, jen na tělo. Celé kolo údery na tělo, jděte dolů v kolenou a zakončete na hlavu. Třeba tři na tělo a tři, nebo pět na tělo a dva.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1632,6 +1668,7 @@
         "Domluvit sílu předem",
         "Trenér přerušuje a opravuje"
       ],
+      "hlas": "Technický sparing na půl síly. Lehký kontakt, zkoušíte techniku, nejde o výhru. Sílu si domluvte předem.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1659,6 +1696,7 @@
       "body": [
         "Omezení se mění každé kolo"
       ],
+      "hlas": "Sparing s omezením. Každé kolo jiné pravidlo: jen přední ruka, jen na tělo, nebo nejvýš dva údery v kombinaci.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1686,6 +1724,7 @@
       "body": [
         "Dvojité průchody v posledních 30 s"
       ],
+      "hlas": "Švihadlo, závěrečná kola. Posledních třicet vteřin každého kola naplno, klidně dvojité průchody.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1711,6 +1750,7 @@
       "body": [
         "Plank udržet rovně"
       ],
+      "hlas": "Stoupající kliky ve dvojici. Jeden dělá kliky, druhý drží plank. Jeden klik a výměna, dva kliky a výměna, a tak až do deseti.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1737,6 +1777,7 @@
         "Pánev v linii",
         "Dýchat"
       ],
+      "hlas": "Plank a boční plank. Pánev v jedné linii a klidně dýchejte.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1762,6 +1803,7 @@
       "body": [
         "Začátečník s pokrčenými koleny"
       ],
+      "hlas": "Loďka na zádech. Bedra přitlačená k zemi, začátečníci můžou pokrčit kolena.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1787,6 +1829,7 @@
       "body": [
         "Dlouhý výdech"
       ],
+      "hlas": "Protažení. Holub, kyčle, prsní svaly u zdi, rotace v lehu, záda a předloktí. Dlouze vydechujte.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1812,6 +1855,7 @@
       "body": [
         "Snížit tepovou frekvenci"
       ],
+      "hlas": "Dechové zklidnění v lehu. Nádech na čtyři doby, výdech na šest, ať se zklidní tep.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1837,6 +1881,7 @@
       "body": [
         "Výdech při každém úderu"
       ],
+      "hlas": "Volné stínování na poloviční rychlost. Uvolněte se a při každém úderu vydechněte.",
       "varianty": [],
       "zdroj": null,
       "inspirace": null
@@ -1863,6 +1908,7 @@
         "Po kombinaci nikdy nezůstat na stejném místě",
         "Odchod na stranu přední nohy je nejpřirozenější"
       ],
+      "hlas": "Slip and rip ve dvojici. Počkejte na direkt, slip ven, dva, tři a ještě dva. Pak odchod rollem nebo pivotem do strany, nikdy rovně dozadu.",
       "varianty": [],
       "zdroj": {
         "nazev": "Dynamic Striking – Teddy Atlas: Slip and Rip",
@@ -1893,6 +1939,7 @@
       "body": [
         "Trenér střídá stranu odchodu"
       ],
+      "hlas": "Lapy, slip and rip. Trenér dá direkt, boxer slip ven, dva tři dva a odchod. Trenér po kombinaci kontruje, takže na místě nezůstávejte.",
       "varianty": [],
       "zdroj": {
         "nazev": "Dynamic Striking – Teddy Atlas: Slip and Rip",
@@ -1924,6 +1971,7 @@
         "Jab nastavuje, pravá končí",
         "Feint ramenem nebo krokem"
       ],
+      "hlas": "Lapy, Kronkův jab. Jab, finta, jab a zadní ruka. Jab se nehází na dotek, ale skrz lapu. Fintujte ramenem nebo krokem.",
       "varianty": [],
       "zdroj": {
         "nazev": "Sky Sports – SugarHill Steward o Kronk jabu",
@@ -1955,6 +2003,7 @@
         "Pěst se otočí až na konci",
         "Váha jde s jabem dopředu"
       ],
+      "hlas": "Pytel, celé kolo jab. Jab s krokem a skrz pytel, váha jde dopředu. Po každém pátém jabu přidejte pravou.",
       "varianty": [],
       "zdroj": {
         "nazev": "Sky Sports – SugarHill Steward o Kronk jabu",
@@ -1984,6 +2033,7 @@
         "Malé rychlé kroky",
         "Ruce v krytu"
       ],
+      "hlas": "Ali shuffle. Rychlé malé přeskoky nohou vpřed a vzad na místě, ruce v krytu.",
       "varianty": [],
       "zdroj": {
         "nazev": "FightCamp – Ali shuffle",
@@ -2013,6 +2063,7 @@
         "Kubánský systém učí základy v přesném pořadí",
         "Obrana má přednost před útokem"
       ],
+      "hlas": "Stínový box, kombinace s obranou. Hoďte kombinaci a hned k ní správnou obranu. Obrana má přednost před útokem.",
       "varianty": [],
       "zdroj": {
         "nazev": "Evolve MMA – kubánský styl",
@@ -2042,6 +2093,7 @@
         "Rotace z hrudníku",
         "Kontrolovaný dopad"
       ],
+      "hlas": "Vícerovinná síla. Dřep s rotací, výpad stranou a klik s rotací, každý osmkrát. Rotace jde z hrudníku, dopady kontrolované.",
       "varianty": [],
       "zdroj": {
         "nazev": "RBC-Ukraine – Usykův trénink (J. Chycki)",
@@ -2071,6 +2123,7 @@
         "Signály náhodně",
         "Reakce co nejrychlejší"
       ],
+      "hlas": "Reakce na signál. Partner dává signály, ruka nahoru, tlesknutí nebo ukázání, a každý znamená jinou akci: slip, roll, nebo jedna dva. Reagujte co nejrychleji.",
       "varianty": [],
       "zdroj": {
         "nazev": "RBC-Ukraine – Usykův trénink (J. Chycki)",
@@ -2102,6 +2155,7 @@
         "Slip – 3b – 3",
         "Slip ven – 6b – 3"
       ],
+      "hlas": "Pytel, slip a tělo. Slip a hned úder na tělo, pořád dokola, dokud to nejde samo. Slip, tři na tělo, tři. Slip ven, šest na tělo, tři.",
       "varianty": [],
       "zdroj": {
         "nazev": "Boxrope – styl Naoyi Inoueho",
